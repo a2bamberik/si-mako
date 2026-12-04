@@ -5,12 +5,13 @@
 
 /** Tentang Si-MAKO: versi, privasi data, kontak dukungan. Tampil untuk semua pengguna. */
 function aboutCard() {
-  const wa = String(SUPPORT.wa || '').replace(/D/g, '');
+  const wa = String(SUPPORT.wa || '').replace(/\D/g, '');
   return '<div class="section-title" style="margin:8px 0 0"><h2 class="overline">Tentang</h2></div><div class="card card-pad stack-sm">' +
     '<div class="row">' + Brand.mark() + '<div class="grow"><b>Si-MAKO · Sistem Manajemen Konveksi</b><div class="small muted">Versi aplikasi ' + esc(APP_VER) + (Net.serverVer ? ' · server ' + esc(Net.serverVer) : '') + '</div></div></div>' +
     '<div class="banner" style="background:var(--soft-blue);border-color:var(--pri-tint)"><span class="icon-box sm">' + ic('cloud-upload', 'ico-sm') + '</span><div><b>Data Anda milik Anda</b><span>Semua data usaha tersimpan di Google Sheet dan Google Drive milik akun Google Pemilik sendiri. Penjual Si-MAKO tidak memegang dan tidak bisa melihat data Anda.</span></div></div>' +
     '<div class="row-between wrap" style="gap:8px"><span class="small">Butuh bantuan? Hubungi <b>' + esc(SUPPORT.nama) + '</b>' + (wa ? '' : ' (penjual Si-MAKO)') + '</span>' +
-    (wa ? '<a class="btn btn-success btn-sm" target="_blank" rel="noopener" href="' + UI.waLink(wa, 'Halo ' + SUPPORT.nama + ', saya pengguna Si-MAKO (' + (Data.view().settings.nama_usaha || '') + ', versi ' + APP_VER + '). Saya butuh bantuan: ') + '">' + ic('message-circle', 'ico-sm') + 'WhatsApp</a>' : '') + '</div></div>';
+    (wa ? '<a class="btn btn-success btn-sm" target="_blank" rel="noopener" href="' + UI.waLink(wa, 'Halo ' + SUPPORT.nama + ', saya pengguna Si-MAKO (' + (Data.view().settings.nama_usaha || '') + ', versi ' + APP_VER + '). Saya butuh bantuan: ') + '">' + ic('message-circle', 'ico-sm') + 'WhatsApp</a>' : '') + '</div>' +
+    (Session.owner ? '<a class="small muted" href="#/teknis" style="text-decoration:underline;display:inline-block;padding:10px 0;margin:-6px 0">Info teknis (untuk bantuan pemasangan)</a>' : '') + '</div>';
 }
 function hubRow(href, icon, tone, label, right, act) {
   return '<' + (act ? 'button data-act="' + act + '"' : 'a href="' + href + '"') + ' class="li"><span class="icon-box sm ' + tone + '">' + ic(icon, 'ico-sm') + '</span><span class="grow semi">' + esc(label) + '</span>' + (right || '') + ic('chevron-right', 'ico-sm chev') + '</' + (act ? 'button' : 'a') + '>';
@@ -21,16 +22,16 @@ registerPage('lainnya', {
   render(el) {
     if (needData(el)) return;
     const V = Data.view(), me = Session.me || {}, owner = Session.owner;
-    const lock = '<span class="pill st-diterima xs">Khusus Pemilik</span>';
     el.innerHTML = pageHead('Pengaturan', 'Data usaha, nota, ukuran, tahap produksi, dan pengguna.') +
       '<div class="form-narrow stack">' +
       '<div class="card card-pad"><div class="row"><span class="avatar lg">' + esc(fmt.initials(me.nama)) + '</span><div class="grow"><div class="row"><b class="h-sm">' + esc(me.nama) + '</b><span class="pill st-jahit">' + (owner ? 'Pemilik' : 'Admin') + '</span></div><div class="small muted ellipsis">' + esc(me.email) + ' · ' + esc(V.settings.nama_usaha || '') + '</div></div></div>' +
       '<a class="row-between mt12" href="#/akun" style="padding:10px 12px;background:var(--soft);border-radius:10px;color:inherit"><span class="row small">' + ic('key-round', 'ico-sm') + 'Keamanan sandi</span><span class="small semi" style="color:var(--pri)">Ubah sandi →</span></a></div>' +
-      '<div class="section-title" style="margin:8px 0 0"><h2 class="overline">Usaha</h2></div><div class="card list">' +
+      // Di layar lebar menu ini sudah ada di sidebar, jadi hanya tampil di HP.
+      '<div class="only-mob stack"><div class="section-title" style="margin:8px 0 0"><h2 class="overline">Usaha</h2></div><div class="card list">' +
         hubRow('#/produksi', 'kanban', '', 'Papan produksi', '<span class="badge blue">' + V.active.length + ' aktif</span>') +
         hubRow('#/stok', 'boxes', 'amber', 'Stok bahan', V.lowStock.length ? '<span class="badge">' + V.lowStock.length + ' hampir habis</span>' : '') +
-        (owner ? hubRow('#/keuangan', 'wallet', 'green', 'Keuangan', lock) + hubRow('#/hitung-modal', 'calculator', 'violet', 'Hitung modal & daftar harga', lock) + hubRow('#/laporan', 'chart-column', 'sky', 'Laporan bulanan', lock) : '') +
-      '</div>' +
+        (owner ? hubRow('#/keuangan', 'wallet', 'green', 'Keuangan') + hubRow('#/hitung-modal', 'calculator', 'violet', 'Hitung modal & daftar harga') + hubRow('#/laporan', 'chart-column', 'sky', 'Laporan bulanan') : '') +
+      '</div></div>' +
       (owner ? '<div class="section-title" style="margin:8px 0 0"><h2 class="overline">Pengaturan</h2></div><div class="card list">' +
         hubRow('#/atur/usaha', 'store', 'slate', 'Data usaha & rekening') +
         hubRow('#/atur/nota', 'file-text', 'slate', 'Format nomor nota', '<span class="small muted ellipsis" style="max-width:120px">' + esc((V.numbering || {}).format || '') + '</span>') +
@@ -38,11 +39,8 @@ registerPage('lainnya', {
         hubRow('#/atur/tahap', 'workflow', 'slate', 'Tahap produksi', '<span class="small muted">' + V.stages.length + ' tahap</span>') +
         hubRow('#/atur/pengguna', 'users-round', 'slate', 'Kelola pengguna', '<span class="small muted">' + V.users.filter(u => u.aktif).length + ' akun</span>') +
       '</div><div class="section-title" style="margin:8px 0 0"><h2 class="overline">Data & Audit</h2></div><div class="card list">' +
-        hubRow('#/atur/aktivitas', 'history', 'violet', 'Riwayat aktivitas pengguna', lock) +
+        hubRow('#/atur/aktivitas', 'history', 'violet', 'Riwayat aktivitas pengguna') +
         hubRow('', 'cloud-upload', 'green', 'Cadangkan ke Google Drive sekarang', '', 'backup') +
-        hubRow('', 'download', 'sky', 'Ekspor semua data (JSON)', '', 'export') +
-        hubRow('', 'refresh-cw', 'amber', 'Muat ulang data dari Sheet', '', 'refresh') +
-        hubRow('#/teknis', 'wrench', 'slate', 'Menu teknis & kesehatan sistem') +
       '</div>' : '') +
       aboutCard() +
       '<button class="btn btn-danger btn-lg btn-block mt8" data-act="logout">' + ic('log-out') + 'Keluar dari akun</button>' +
@@ -52,13 +50,6 @@ registerPage('lainnya', {
       const act = b.dataset.act;
       if (act === 'logout') return logout();
       if (act === 'backup') { UI.toast('Membuat cadangan…'); const r = await api('backupNow', {}, { vers: false }); UI.toast(r.success ? 'Cadangan tersimpan di folder Drive "Cadangan".' : r.message, r.success ? 'ok' : 'err'); }
-      if (act === 'export') { UI.toast('Menyiapkan data…'); const r = await api('exportAll', {}, { vers: false }); if (r.success) download('simako-ekspor-' + today() + '.json', JSON.stringify(r.data, null, 1), 'application/json'); else UI.toast(r.message, 'err'); }
-      if (act === 'refresh') {
-        if (!(await UI.confirm({ title: 'Muat ulang semua data?', msg: 'Pakai ini bila Anda mengubah isi Google Sheet secara langsung. Semua perangkat akan memuat data terbaru.', ok: 'Muat ulang' }))) return;
-        const r = await api('refreshAll', {}, { vers: false });
-        if (!r.success) return UI.toast(r.message, 'err');
-        Data.t = {}; Data.vers = {}; Data.lastSync = 0; await Data.refresh({ force: true }); UI.toast('Data dimuat ulang dari Sheet.');
-      }
     };
   }
 });

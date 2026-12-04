@@ -77,7 +77,21 @@ registerPage('teknis', {
       '<div class="card card-pad stack-sm"><h3 class="h-sm">Fungsi editor Apps Script</h3><div class="small muted" style="line-height:1.9">' +
       '<b>resetSandiPemilik</b> — sandi baru untuk Pemilik · <b>cekPerforma</b> — status cache & pemicu · <b>bersihkanCache</b> — setelah edit manual di Sheet · <b>cadanganSekarang</b> — salin Sheet ke Drive · <b>matikanKeepWarm</b>/<b>nyalakanKeepWarm</b></div></div>' +
       '<div id="tk-sys"></div>' +
+      (Session.owner ? '<div class="card card-pad stack-sm" id="tk-data"><h3 class="h-sm">Alat data</h3>' +
+        '<div class="row-between wrap" style="gap:8px"><div class="small"><b>Muat ulang data dari Sheet</b><div class="muted">Pakai bila isi Google Sheet diubah langsung. Semua perangkat memuat data terbaru.</div></div><button class="btn btn-ghost btn-sm" data-act="refresh">' + ic('refresh-cw', 'ico-sm') + 'Muat ulang</button></div>' +
+        '<div class="row-between wrap" style="gap:8px"><div class="small"><b>Ekspor semua data (JSON)</b><div class="muted">Salinan lengkap untuk pindah sistem/database. Bukan untuk dibuka di Excel.</div></div><button class="btn btn-ghost btn-sm" data-act="export">' + ic('download', 'ico-sm') + 'Ekspor</button></div>' +
+        '</div>' : '') +
       '<a class="btn btn-ghost" href="' + (Session.token ? '#/lainnya' : '#/beranda') + '">' + ic('arrow-left') + 'Kembali ke aplikasi</a></div>';
+    el.onclick = async e => {
+      const b = e.target.closest('[data-act]'); if (!b) return;
+      if (b.dataset.act === 'export') { UI.toast('Menyiapkan data…'); const r = await api('exportAll', {}, { vers: false }); if (r.success) download('simako-ekspor-' + today() + '.json', JSON.stringify(r.data, null, 1), 'application/json'); else UI.toast(r.message, 'err'); }
+      if (b.dataset.act === 'refresh') {
+        if (!(await UI.confirm({ title: 'Muat ulang semua data?', msg: 'Pakai ini bila Anda mengubah isi Google Sheet secara langsung. Semua perangkat akan memuat data terbaru.', ok: 'Muat ulang' }))) return;
+        const r = await api('refreshAll', {}, { vers: false });
+        if (!r.success) return UI.toast(r.message, 'err');
+        Data.t = {}; Data.vers = {}; Data.lastSync = 0; await Data.refresh({ force: true }); UI.toast('Data dimuat ulang dari Sheet.');
+      }
+    };
     const box = $('#tk-health', el);
     const buildInfo = '<div class="small muted">Frontend ' + esc(CFG.BUILD || APP_VER + ' (tanpa build)') + '</div>';
     if (!CFG.API_URL) { box.innerHTML = '<div class="banner red"><div>' + ic('circle-alert') + '</div><div><b>API_URL kosong</b><span>' + API_HINT + '</span></div></div>' + buildInfo; return; }

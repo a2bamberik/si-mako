@@ -5,6 +5,14 @@
 
 function waOrderText(o) {
   const V = Data.view(), biz = V.settings.nama_usaha || 'Konveksi';
+  // v1.0.5: pesanan batal → kabar pembatalan saja, tanpa sisa tagihan & rekening (bukan tagihan)
+  if (o.batal) {
+    // baris "Dibatalkan:" TERAKHIR = yang ditulis server saat batal; buang keterangan DP (juga bila terpotong)
+    const all = String(o.catatan || '').match(/^Dibatalkan: .*$/gm) || [], last = all.length ? all[all.length - 1] : '';
+    const alasan = last.replace(/^Dibatalkan: /, '').replace(/ \(DP .*$/, '');
+    return 'Halo ' + o.cust.nama + ',\n\nPesanan ' + o.no_nota + ' (' + o.summary + ') telah *dibatalkan*.' +
+      (alasan && alasan !== 'Tanpa keterangan' ? '\nAlasan: ' + alasan : '') + '\n\nTerima kasih,\n' + biz;
+  }
   const status = o.ready ? 'sudah *siap diambil*' : o.tahap === 'diambil' ? 'sudah diambil' : 'sedang di tahap *' + stageName(o.tahap) + '*';
   return 'Halo ' + o.cust.nama + ',\n\nPesanan ' + o.no_nota + ' (' + o.summary + ', ' + fmt.num(o.pcs) + ' pcs) ' + status + '.\n' +
     'Total: ' + fmt.rp(o.total) + '\nSudah dibayar: ' + fmt.rp(o.dibayar) + '\n' + (o.sisa > 0 ? 'Sisa tagihan: *' + fmt.rp(o.sisa) + '*\n' : 'Status: *Lunas*\n') +
