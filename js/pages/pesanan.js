@@ -50,7 +50,7 @@ registerPage('pesanan', {
       inp.addEventListener('input', debounce(() => { const nq = Object.assign({}, Router.query, { q: inp.value.trim(), p: '1' }); setQuery(nq); this.update(el, nq); }, 250));
       el.onclick = e => {
         const c = e.target.closest('[data-f]'); if (c) { const nq = Object.assign({}, Router.query, { f: c.dataset.f, p: '1' }); setQuery(nq); this.update(el, nq); return; }
-        const pg = e.target.closest('[data-page]'); if (pg) { const nq = Object.assign({}, Router.query, { p: pg.dataset.page }); setQuery(nq); this.update(el, nq); window.scrollTo(0, 0); return; }
+        const pg = e.target.closest('[data-pg]'); if (pg) { const nq = Object.assign({}, Router.query, { p: pg.dataset.pg }); setQuery(nq); this.update(el, nq); window.scrollTo(0, 0); return; }
         const v = e.target.closest('[data-view]'); if (v) { go(v.dataset.view); return; }
         const tr = e.target.closest('tr[data-href]'); if (tr) { location.hash = tr.dataset.href; return; }
         const a = e.target.closest('[data-act]'); if (!a) return;
@@ -81,8 +81,8 @@ registerPage('pesanan', {
       return;
     }
     const pager = pages > 1 ? '<div class="pager"><span class="small muted">Menampilkan ' + ((p - 1) * PER_PAGE + 1) + '–' + Math.min(p * PER_PAGE, all.length) + ' dari ' + all.length + '</span><div class="row">' +
-      '<button class="btn btn-ghost btn-sm" data-page="' + (p - 1) + '" ' + (p <= 1 ? 'disabled' : '') + '>' + ic('chevron-left', 'ico-sm') + 'Sebelumnya</button>' +
-      '<button class="btn btn-ghost btn-sm" data-page="' + (p + 1) + '" ' + (p >= pages ? 'disabled' : '') + '>Berikutnya' + ic('chevron-right', 'ico-sm') + '</button></div></div>' : '';
+      '<button class="btn btn-ghost btn-sm" data-pg="' + (p - 1) + '" ' + (p <= 1 ? 'disabled' : '') + '>' + ic('chevron-left', 'ico-sm') + 'Sebelumnya</button>' +
+      '<button class="btn btn-ghost btn-sm" data-pg="' + (p + 1) + '" ' + (p >= pages ? 'disabled' : '') + '>Berikutnya' + ic('chevron-right', 'ico-sm') + '</button></div></div>' : '';
     const totalSisa = all.reduce((a, o) => a + o.sisa, 0);
     box.innerHTML =
       '<div class="small muted mb8">' + all.length + ' pesanan' + (totalSisa ? ' · sisa tagihan <b class="danger num">' + fmt.rp(totalSisa) + '</b>' : '') + '</div>' +
