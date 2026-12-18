@@ -84,7 +84,7 @@ async function cancelOrder(o) {
   };
 }
 async function voidPayment(p) {
-  const alasan = await UI.prompt({ title: 'Batalkan pembayaran ini?', msg: fmt.rp(p.jumlah) + ' pada ' + fmt.date(p.tgl) + '. Sisa tagihan akan dihitung ulang.', label: 'Alasan', placeholder: 'Contoh: salah input jumlah', ok: 'Batalkan pembayaran' });
+  const alasan = await UI.prompt({ title: 'Batalkan pembayaran ini saja?', msg: fmt.rp(p.jumlah) + ' pada ' + fmt.date(p.tgl) + '. Hanya catatan bayar ini yang dibatalkan (misalnya salah ketik jumlah). PESANANNYA TETAP BERJALAN dan sisa tagihan dihitung ulang. Mau membatalkan seluruh pesanan? Tutup jendela ini, lalu pakai tombol titik tiga (⋮) di atas → Batalkan pesanan.', label: 'Alasan', placeholder: 'Contoh: salah input jumlah', ok: 'Batalkan pembayaran', cancel: 'Kembali', danger: true });
   if (alasan == null) return;
   const r = await api('voidPayment', { id: p.id, alasan });
   UI.toast(r.success ? 'Pembayaran dibatalkan.' : r.message, r.success ? 'ok' : 'err');
@@ -150,7 +150,7 @@ function renderDetail(el, id) {
     '<div class="overline mt16 mb8">Riwayat pembayaran</div>' +
     (pays.length ? '<div class="stack-sm">' + pays.map(p => '<div class="row" style="padding:8px 0;border-top:1px solid var(--line);' + (p.batal ? 'opacity:.5' : '') + '"><span class="icon-box sm ' + (p.batal ? 'slate' : 'green') + '">' + ic(methodIcon(p.metode), 'ico-sm') + '</span><div class="grow"><div class="semi">' + esc(methodLabel(p.metode)) + (p.batal ? ' <span class="pill st-batal">dibatalkan</span>' : '') + '</div><div class="small muted">' + fmt.date(p.tgl) + ' · ' + esc(p.jenis) + (p.catatan ? ' · ' + esc(p.catatan) : '') + '</div>' +
       proofButton(p.bukti_url) + '</div><div class="right"><div class="num semi">' + fmt.rp(p.jumlah) + '</div>' +
-      (Session.owner && !p.batal ? '<button class="btn-link btn btn-sm danger" data-void="' + p.id + '" style="min-height:32px">Batalkan</button>' : '') + '</div></div>').join('') + '</div>' : '<div class="small muted">Belum ada pembayaran.</div>') +
+      (Session.owner && !p.batal ? '<button class="btn-link btn btn-sm danger" data-void="' + p.id + '" style="min-height:32px">Batalkan bayar</button>' : '') + '</div></div>').join('') + '</div>' : '<div class="small muted">Belum ada pembayaran.</div>') +
     (!o.batal && o.sisa > 0 ? '<button class="btn btn-soft btn-block mt12 only-desk flex" data-pay>' + ic('wallet') + 'Terima bayaran</button>' : '') + '</div>';
   const hist = '<details class="card fold" ' + (matchMedia('(min-width:1024px)').matches ? 'open' : '') + '><summary class="card-head"><h3>' + ic('history') + 'Riwayat tahap <span class="badge blue">' + o.hist.length + '</span></h3>' + ic('chevron-down', 'ico fold-ico') + '</summary><div class="card-body"><div class="timeline">' +
     o.hist.map(h => '<div class="tl"><i></i><div><div class="semi">' + (h.dari_tahap ? esc(stageName(h.dari_tahap)) + ' → ' : '') + esc(stageName(h.ke_tahap)) + '</div><div class="small muted">' + esc(fmt.dateTime(h.waktu)) + ' · oleh ' + esc(h.oleh) + (h.catatan ? ' · ' + esc(h.catatan) : '') + '</div></div></div>').join('') + '</div></div></details>';

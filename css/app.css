@@ -101,6 +101,7 @@ img, svg { display: block; max-width: 100%; }
 .btn-danger { background: var(--bad-soft); color: var(--bad); }
 .btn-success { background: var(--ok); color: #fff; }
 .btn-link { min-height: 44px; padding: 8px 4px; color: var(--pri); font-weight: 600; }
+.btn-link.danger { color: var(--bad); }
 .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 13px; }
 .btn-lg { min-height: 52px; font-size: 15px; padding: 12px 20px; border-radius: 12px; }
 .btn-block { width: 100%; }

@@ -67,7 +67,7 @@ const UI = {
   prompt(o) {
     return new Promise(res => {
       const s = UI.sheet({ title: o.title, cls: 'dialog', body: (o.msg ? '<p class="muted mb12">' + esc(o.msg) + '</p>' : '') + '<div class="field"><label for="pr-in">' + esc(o.label || '') + '</label><input id="pr-in" class="input" autofocus value="' + esc(o.value || '') + '" placeholder="' + esc(o.placeholder || '') + '" ' + (o.inputmode ? 'inputmode="' + o.inputmode + '"' : '') + ' maxlength="' + (o.max || 200) + '"><div class="err" data-perr hidden></div></div>',
-        foot: '<button class="btn btn-ghost" data-no>Batal</button><button class="btn btn-primary" data-yes>' + esc(o.ok || 'Simpan') + '</button>', onClose: v => res(typeof v === 'string' ? v : null) });
+        foot: '<button class="btn btn-ghost" data-no>' + esc(o.cancel || 'Batal') + '</button><button class="btn ' + (o.danger ? 'btn-danger' : 'btn-primary') + '" data-yes>' + esc(o.ok || 'Simpan') + '</button>', onClose: v => res(typeof v === 'string' ? v : null) });
       const inp = s.body.querySelector('input'), err = s.body.querySelector('[data-perr]');
       const done = () => {
         const v = inp.value.trim();

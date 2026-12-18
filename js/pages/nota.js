@@ -37,8 +37,24 @@ async function notaPdf(o, btn) {
   await UI.busy(btn, async () => {
     try {
       await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js');
-      const elDoc = $('#nota-doc');
-      await window.html2pdf().set({ margin: 8, filename: 'Nota-' + o.no_nota.replace(/[\/\\]/g, '-') + '.pdf', image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff' }, jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' } }).from(elDoc).save();
+      // salinan tanpa bingkai kartu (seperti saat Cetak) → tepi kanan tidak terpotong
+      const elDoc = $('#nota-doc').cloneNode(true);
+      elDoc.removeAttribute('id');
+      elDoc.style.cssText = 'max-width:none;margin:0;border:0;border-radius:0;padding:0 16px'; // ruang samping: teks angka di kanvas sedikit lebih lebar dari layar
+      const M = 8, file = 'Nota-' + o.no_nota.replace(/[\/\\]/g, '-') + '.pdf';
+      const w = window.html2pdf().set({ margin: M, filename: file, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', scrollX: 0, scrollY: 0, windowWidth: document.documentElement.clientWidth }, jsPDF: { unit: 'mm', format: 'a5', orientation: 'portrait' } }).from(elDoc);
+      const canvas = await w.toCanvas().get('canvas');
+      const pdf = await w.toPdf().get('pdf');
+      // v1.0.6: nota biasa dikecilkan agar muat SATU halaman A5. Nota sangat panjang (banyak barang) tetap
+      // dibagi beberapa halaman supaya tulisan tidak terlalu kecil (batas: dikecilkan sampai 60% lebar).
+      const pw = pdf.internal.pageSize.getWidth(), ph = pdf.internal.pageSize.getHeight(), aw = pw - 2 * M, ah = ph - 2 * M;
+      const k = Math.min(aw / canvas.width, ah / canvas.height);
+      if (pdf.getNumberOfPages() > 1 && k >= 0.6 * aw / canvas.width) {
+        pdf.addPage();
+        while (pdf.getNumberOfPages() > 1) pdf.deletePage(1);
+        pdf.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', (pw - canvas.width * k) / 2, M, canvas.width * k, canvas.height * k);
+      }
+      pdf.save(file);
       UI.toast('PDF nota diunduh.');
     } catch (e) {
       UI.toast('PDF tidak bisa dibuat di perangkat ini. Pakai Cetak → Simpan sebagai PDF.', 'err');
